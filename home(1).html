@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Somu Stream</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  :root {
+    --pink: #ff2fa6;
+    --blue: #2aa8ff;
+    --pink-glow: rgba(255,47,166,0.35);
+    --blue-glow: rgba(42,168,255,0.35);
+    --bg: #050509;
+    --surface: #0d0d18;
+    --card: #111122;
+    --text: #f0f0ff;
+    --muted: #6b6b8a;
+    --nav-h: 64px;
+  }
+
+  /* 1. முழு வெப்சைட்டிற்கும் ஸ்மூத் ஸ்க்ரோலிங் மற்றும் செலக்ட் தடுப்பு */
+  * { 
+  font-family: 'Poppins', sans-serif !important;
+  margin: 0; padding: 0; box-sizing: border-box;
+  -webkit-user-select: none !important; 
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  user-select: none !important; 
+  -webkit-touch-callout: none !important; 
+  -webkit-tap-highlight-color: transparent; 
+}
+
+  /* 2. நேட்டிவ் ஃப்ரீ ஸ்க்ரோலிங் சிக்கல் சரிசெய்யப்பட்ட பகுதி */
+  html, body {
+    scroll-behavior: smooth;
+    touch-action: auto; 
+    -webkit-overflow-scrolling: touch; 
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    width: 100%;
+  }
+  
+  img { 
+    pointer-events: none; 
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+/* ===== கார்டுகள் ஓரங்களில் கட் ஆகாமல் இருக்க சரிசெய்யப்பட்ட மூவி ரோ ===== */
+.movie-row { 
+  display: flex; 
+  gap: 14px; 
+  overflow-x: auto; 
+  padding-top: 12px;     
+  padding-bottom: 12px;  
+  padding-left: 10px;    
+  padding-right: 10px;   
+  margin-top: -12px; 
+  margin-left: -10px;    
+  margin-right: -10px;
+  scroll-snap-type: x mandatory; 
+  -webkit-overflow-scrolling: touch; 
+  
+  -ms-overflow-style: none;   
+  scrollbar-width: none;      
+}
+
+.movie-row::-webkit-scrollbar {
+  display: none; 
+}
+
+/* கஸ்டம் ஸ்க்ரோல்பார் ஸ்டைல் */
+::-webkit-scrollbar { 
+  width: 4px; 
+}
+::-webkit-scrollbar-track { 
+  background: var(--bg); 
+}
+::-webkit-scrollbar-thumb { 
+  background: linear-gradient(var(--pink), var(--blue)); 
+  border-radius: 4px; 
+}
+
+  /* NAVBAR பேசிக் ஸ்டைல் */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+    height: var(--nav-h);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5vw;
+    background: linear-gradient(135deg, rgba(255,47,166,0.12) 0%, rgba(5,5,9,0.95) 40%, rgba(42,168,255,0.12) 100%);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,47,166,0.2);
+  }
+
+  .nav-logo {
+    font-weight: 900; font-size: clamp(18px,3.5vw,28px); letter-spacing: 3px;
+    background: linear-gradient(90deg, var(--pink), var(--blue));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    filter: drop-shadow(0 0 12px var(--pink-glow)); cursor: pointer;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+    justify-content: flex-start;
+    margin-left: clamp(15px, 3vw, 30px);
+  }
+
+  .search-box { 
+    display: flex; align-items: center; gap: 8px; 
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,47,166,0.25); 
+    border-radius: 24px; padding: 6px 14px; 
+    transition: border-color 0.2s, box-shadow 0.2s; 
+  }
+
+  .search-box:focus-within { border-color: var(--pink); box-shadow: 0 0 16px var(--pink-glow); }
+  .search-box input { background: none; border: none; outline: none; color: var(--text); font-size: 13px; width: clamp(100px,20vw,180px); -webkit-user-select: text; user-select: text; }
+  .search-box input::placeholder { color: var(--muted); }
+
+  .profile-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .profile-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid var(--pink);
+    box-shadow: 0 0 10px var(--pink-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .profile-icon:hover {
+    border-color: var(--blue);
+    box-shadow: 0 0 15px var(--blue-glow);
+    color: var(--blue);
+    transform: scale(1.05);
+  }
+
+  /* ===== IMPROVED PREMIUM HERO BANNER STYLES ===== */
+  .hero { 
+    position: relative; 
+    margin-top: var(--nav-h); 
+    height: clamp(450px, 65vh, 750px); /* மொபைல் மற்றும் டெஸ்க்டாப்பில் சரியான பிரீமியம் வியூ */
+    overflow: hidden; 
+    display: flex; 
+    align-items: flex-end; 
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  
+   .hero-poster-bg {
+    position: absolute; inset: 0;
+    background-size: cover;
+    /* இங்க இருக்கிற 20% -ஐ நீங்க தேவைக்கு ஏத்த மாதிரி மாத்திக்கலாம் */
+    background-position: center 85%; 
+    background-repeat: no-repeat;
+    opacity: 1;
+    z-index: 1;
+}
+
+
+  .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,47,166,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(42,168,255,0.04) 1px, transparent 1px); background-size: 50px 50px; animation: gridMove 25s linear infinite; z-index: 2; }
+  @keyframes gridMove { from { background-position: 0 0; } to { background-position: 50px 50px; } }
+  
+  .hero-orb-pink { position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(255,47,166,0.2) 0%, transparent 70%); top: -150px; left: -150px; animation: orbFloat 12s ease-in-out infinite; z-index: 2; }
+  .hero-orb-blue { position: absolute; width: 500px; height: 500px; background: radial-gradient(circle, rgba(42,168,255,0.15) 0%, transparent 70%); bottom: -150px; right: -100px; animation: orbFloat 14s ease-in-out infinite reverse; z-index: 2; }
+  @keyframes orbFloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-20px) scale(1.05); } }
+  
+  /* சினிமாட்டிக் ஃபிரேம் டார்க் பேட் */
+  .hero-fade { 
+    position: absolute; inset: 0;
+    /* இருட்டைக் குறைக்க rgba வேல்யூவை 0.4-ஆ குறைச்சிருக்கேன் */
+    background: linear-gradient(to top, var(--bg) 15%, rgba(5,5,9,0.4) 50%, transparent 100%); 
+    z-index: 2; 
+  }
+  
+  .hero-content { position: relative; z-index: 3; padding: 0 6vw 6vh; max-width: 650px; }
+  
+  .hero-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; background: rgba(255,47,166,0.15); border: 1px solid rgba(255,47,166,0.4); border-radius: 20px; font-size: 11px; font-weight: 600; color: var(--pink); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 18px; box-shadow: 0 0 15px rgba(255,47,166,0.1); }
+  .hero-title { font-size: clamp(32px,5.5vw,60px); font-weight: 900; line-height: 1.1; margin-bottom: 16px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+  .hero-title span { background: linear-gradient(90deg, var(--pink), var(--blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; filter: drop-shadow(0 0 15px var(--pink-glow)); }
+  
+  /* மெட்டாடேட்டா ஸ்டைல் மேம்படுத்தப்பட்டுள்ளது */
+  .hero-desc { font-size: clamp(13px,1.6vw,16px); color: #dedeff; line-height: 1.6; margin-bottom: 26px; font-weight: 500; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .hero-desc span.hero-rating { color: #ffd700; background: rgba(255,215,0,0.1); padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+  .hero-desc span.hero-meta-item { background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 4px; font-size: 12px; text-transform: uppercase; }
+
+  /* வாட்ச் பட்டன் மட்டும் ஹைலைட் செய்யப்பட்டுள்ளது */
+  .hero-btns { display: flex; gap: 12px; }
+  .btn-watch { 
+    display: flex; align-items: center; gap: 10px; 
+    padding: 14px 36px; 
+    background: linear-gradient(135deg, var(--pink), var(--blue)); 
+    color: #fff; font-weight: 700; font-size: 15px; 
+    border: none; border-radius: 30px; /* மேலும் பிரீமியம் லுக் தரும் வளைவு */
+    cursor: pointer; 
+    box-shadow: 0 4px 25px var(--pink-glow); 
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+  }
+  .btn-watch:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 35px var(--pink-glow); }
+  
+  .btn-watch.btn-touched {
+    background: linear-gradient(135deg, var(--blue), var(--pink)) !important;
+    box-shadow: 0 0 25px var(--pink), 0 0 10px var(--blue) !important;
+    transform: scale(1.05);
+  }
+
+  /* LAYOUT SECTIONS */
+  .section { padding: 48px 5vw; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .section-title { font-size: clamp(14px,2vw,18px); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+  .section-title::before { content: ''; width: 4px; height: 18px; background: linear-gradient(var(--pink), var(--blue)); border-radius: 2px; }
+  .section-more { font-size: 12px; font-weight: 600; color: var(--pink); letter-spacing: 1px; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: color 0.2s; }
+  .section-more:hover { color: var(--blue); }
+
+  /* CARD STYLES */
+  .card { position: relative; flex: 0 0 clamp(130px,18vw,200px); border-radius: 10px; overflow: hidden; background: var(--card); scroll-snap-align: start; transition: transform 0.25s, box-shadow 0.25s; cursor: pointer; border: 1px solid rgba(255,255,255,0.05); }
+  
+.card:hover {
+  transform: scale(1.05) translateY(-2px) !important; 
+  box-shadow: 0 12px 40px rgba(255, 47, 166, 0.4), 0 0 0 2px var(--pink) !important; 
+  z-index: 9999 !important; 
+}
+
+.card.touched, .card-landscape.touched {
+  transform: scale(1.05) translateY(-2px) !important; 
+  box-shadow: 0 12px 40px rgba(255,47,166,0.4), 0 0 0 2px var(--pink) !important; 
+  z-index: 9999 !important; 
+}
+  
+  .card-thumb { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: linear-gradient(135deg,#1a0030,#001a3a); }
+  
+  .card-thumb-placeholder { width: 100%; aspect-ratio: 2/3; background: linear-gradient(135deg,#1a0030 0%,#0d0d18 50%,#001a3a 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .card-thumb-placeholder .movie-icon { font-size: 32px; opacity: 0.4; }
+  .card-thumb-placeholder .movie-title-ph { font-size: 10px; color: var(--muted); text-align: center; padding: 0 8px; font-weight: 500; }
+  
+  .card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(5,5,9,0.95) 0%, rgba(5,5,9,0.3) 50%, transparent 100%); opacity: 0; transition: opacity 0.25s; display: flex; flex-direction: column; justify-content: flex-end; padding: 12px; }
+  
+.card, .card-landscape, .movie-card {
+  -webkit-touch-callout: none; 
+  -webkit-user-select: none;   
+  -khtml-user-select: none;    
+  -moz-user-select: none;      
+  -ms-user-select: none;       
+  user-select: none;           
+}
+  
+  .card:hover .card-overlay,
+  .card-landscape:hover .card-overlay,
+  .card.touched .card-overlay,
+  .card-landscape.touched .card-overlay { 
+    opacity: 1 !important; 
+  }
+
+  .card-play { width: 36px; height: 36px; background: linear-gradient(135deg,var(--pink),var(--blue)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; box-shadow: 0 4px 16px var(--pink-glow); }
+  .card-name { font-size: 12px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; }
+  .card-meta { font-size: 10px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .card-rating { color: #ffd700; font-size: 10px; }
+  
+  .card-badge { position: absolute; top: 8px; left: 8px; padding: 2px 8px; border-radius: 4px; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; z-index: 5; }
+  .card, .card-landscape {
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  touch-action: manipulation; 
+}
+  .badge-new { background: var(--pink); color: #fff; }
+  .badge-hot { background: linear-gradient(90deg,var(--pink),var(--blue)); color: #fff; }
+  .badge-hd { background: rgba(42,168,255,0.8); color: #fff; }
+
+  /* LANDSCAPE GRID LIST */
+  .featured-row {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-top: 14px;
+  padding-bottom: 14px;
+  padding-left: 12px;
+  padding-right: 12px;
+  margin-top: -14px;
+  margin-left: -12px;
+  margin-right: -12px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.featured-row::-webkit-scrollbar {
+  display: none;
+}
+  .card-landscape { position: relative; border-radius: 10px; overflow: hidden; background: var(--card); cursor: pointer; transition: transform 0.25s, box-shadow 0.25s; border: 1px solid rgba(255,255,255,0.05); }
+  .card-landscape:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(42,168,255,0.3), 0 0 0 1px var(--blue); }
+  .card-landscape .card-thumb { aspect-ratio: 16/9; }
+  .card-landscape .card-thumb-placeholder { aspect-ratio: 16/9; }
+
+.card-landscape.active, .movie-card.active {
+  border: 1px solid var(--pink);
+  box-shadow: 0 0 15px var(--pink-glow);
+}
+
+  /* GENRE CHIPS */
+  .genre-chips { 
+    display: flex; 
+    flex-wrap: nowrap;          
+    overflow-x: auto;           
+    gap: 10px; 
+    margin-bottom: 28px; 
+    padding: 4px 0 12px 0;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch; 
+    -ms-overflow-style: none;   
+    scrollbar-width: none;      
+  }
+  
+  .genre-chips::-webkit-scrollbar { 
+    display: none; 
+  }
+
+  .chip { 
+    flex-shrink: 0;             
+    white-space: nowrap;        
+    padding: 8px 20px; 
+    border-radius: 24px; 
+    font-size: 13px; 
+    font-weight: 600; 
+    border: 1px solid rgba(255,255,255,0.1); 
+    background: rgba(255,255,255,0.04); 
+    color: var(--muted); 
+    cursor: pointer; 
+    transition: all 0.2s; 
+    letter-spacing: 0.5px; 
+  }
+  
+  .chip:hover, .chip.active { border-color: var(--pink); color: var(--text); background: rgba(255,47,166,0.1); box-shadow: 0 0 12px var(--pink-glow); }
+  .chip.active { color: var(--pink); }
+
+  /* STATS BAR */
+  .stats-bar { display: flex; justify-content: center; gap: clamp(24px,6vw,80px); padding: 32px 5vw; background: linear-gradient(135deg,rgba(255,47,166,0.06),rgba(42,168,255,0.06)); border-top: 1px solid rgba(255,47,166,0.12); border-bottom: 1px solid rgba(42,168,255,0.12); }
+  .stat-item { text-align: center; }
+  .stat-num { font-size: clamp(24px,4vw,40px); font-weight: 900; background: linear-gradient(90deg,var(--pink),var(--blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .stat-label { font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+
+  /* FOOTER */
+  footer { padding: 40px 5vw 24px; border-top: 1px solid rgba(255,47,166,0.15); text-align: center; }
+  .footer-logo { font-size: 22px; font-weight: 900; background: linear-gradient(90deg,var(--pink),var(--blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 4px; margin-bottom: 16px; }
+  .footer-links { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-bottom: 20px; }
+  .footer-links a { color: var(--muted); font-size: 12px; text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--pink); }
+  .footer-copy { font-size: 11px; color: var(--muted); }
+
+  /* MOBILE VIEW CONFIG */
+  @media (max-width: 700px) {
+    nav { padding: 0 4vw; }
+    .nav-logo { font-size: 18px; }
+    
+    .nav-actions { 
+      margin-left: 15px;
+      justify-content: flex-start;
+    }
+    
+    .search-box { padding: 6px 10px; }
+    .search-box input { width: 110px; } 
+    
+    .profile-icon {
+      width: 34px;
+      height: 34px;
+    }
+    .stats-bar { gap: 20px; }
+    .hero { height: 460px; } /* மொபைலுக்கான கச்சிதமான உயரம் */
+    .hero-content { padding: 0 5vw 4vh; }
+  }
+
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.6; } }
+  .live-dot { width: 7px; height: 7px; background: var(--pink); border-radius: 50%; animation: pulse 1.5s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo">SOMUSTREAM</div>
+  
+  <div class="nav-actions">
+    <div class="search-box">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Search movies..." oninput="filterGenreSearch()">
+    </div>
+  </div>
+
+  <div class="profile-wrapper">
+    <div class="profile-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+    </div>
+  </div>
+</nav>
+
+<!-- IMPROVED HERO BANNER (BROWSE ALL REMOVED) -->
+<section class="hero" id="heroBannerSection">
+  <div class="hero-poster-bg" id="heroBg" style="background-image: url('karuppu_b.jpg');"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-orb-pink"></div>
+  <div class="hero-orb-blue"></div>
+  <div class="hero-fade"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><div class="live-dot"></div> Trending Now</div>
+    <h1 class="hero-title" id="heroTitle">Watch <span>Unlimited</span><br>Movies</h1>
+    <p class="hero-desc" id="heroDesc">Loading trending movies...</p>
+    <div class="hero-btns">
+      <button class="btn-watch" id="heroWatchBtn" onclick="handleHeroBtnTouch(this, 1, event)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Watch Now
+      </button>
+    </div>
+  </div>
+</section>
+
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num">500+</div><div class="stat-label">Movies</div></div>
+  <div class="stat-item"><div class="stat-num">4K</div><div class="stat-label">Quality</div></div>
+  <div class="stat-item"><div class="stat-num">10+</div><div class="stat-label">Languages</div></div>
+  <div class="stat-item"><div class="stat-num">Free</div><div class="stat-label">Forever</div></div>
+</div>
+
+<!-- GENRE CHIPS -->
+<section class="section" style="padding-bottom: 0;">
+  <div class="genre-chips" id="genreChips">
+    <div class="chip active" onclick="filterGenre(this,'all')">All</div>
+    <div class="chip" onclick="filterGenre(this,'action')">Action</div>
+    <div class="chip" onclick="filterGenre(this,'comedy')">Comedy</div>
+    <div class="chip" onclick="filterGenre(this,'thriller')">Thriller</div>
+    <div class="chip" onclick="filterGenre(this,'romance')">Romance</div>
+    <div class="chip" onclick="filterGenre(this,'english')">English</div>
+    <div class="chip" onclick="filterGenre(this,'horror')">Horror</div>
+    <div class="chip" onclick="filterGenre(this,'tamil')">Tamil</div>
+    <div class="chip" onclick="filterGenre(this,'hindi')">Hindi</div>
+    <div class="chip" onclick="filterGenre(this,'sci-fi')">Sci-Fi</div>
+  </div>
+</section>
+
+<!-- SECTIONS -->
+<section class="section">
+  <div class="section-header"><div class="section-title">⚚ Trending Now</div><a class="section-more" href="#">View All →</a></div>
+  <div class="movie-row" id="trendingRow"></div>
+</section>
+
+<section class="section" style="padding-top: 0;">
+  <div class="section-header"><div class="section-title">✪ New Releases</div><a class="section-more" href="#">View All →</a></div>
+  <div class="movie-row" id="newRow"></div>
+</section>
+
+<section class="section" style="padding-top: 0;">
+  <div class="section-header"><div class="section-title">☄ Marvel's Studio</div><a class="section-more" href="#">View All →</a></div>
+  <div class="featured-row" id="featuredRow"></div>
+</section>
+
+<section class="section" style="padding-top: 0;">
+  <div class="section-header"><div class="section-title">𓄀 Tamil Hits</div><a class="section-more" href="#">View All →</a></div>
+  <div class="movie-row" id="tamilRow"></div>
+</section>
+
+<section class="section" style="padding-top: 0;">
+  <div class="section-header"><div class="section-title">✦ Popular Movies</div><a class="section-more" href="#">View All →</a></div>
+  <div class="movie-row" id="popularRow"></div>
+</section>
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">SOMUSTREAM</div>
+  <div class="footer-links">
+    <a href="#">About</a><a href="#">Contact</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Help</a>
+  </div>
+  <p class="footer-copy">© 2026 SOMUSTREAM. Made with 💜 by Veerabaghu.S</p>
+</footer>
+
+<script>
+/* ===== TOTAL SECURITY & ANTI-INSPECT ===== */
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  if (e.key==='F12' || (e.ctrlKey&&e.shiftKey&&['I','J','C'].includes(e.key)) || (e.ctrlKey&&e.key==='U') || (e.ctrlKey&&e.key==='S')) {
+    e.preventDefault(); return false;
+  }
+});
+
+document.querySelectorAll('img').forEach(img => {
+  img.addEventListener('contextmenu', e => e.preventDefault());
+});
+
+document.addEventListener('touchstart', function (event) {
+  if (event.touches.length > 1) {
+    event.preventDefault();
+  }
+}, { passive: false });
+
+document.addEventListener('gesturestart', function (event) {
+  event.preventDefault();
+});
+
+/* ===== MOVIES ARRAY ===== */
+const movies = [
+  // Trending படங்களுக்கு மட்டும் 'banner' சேர்த்தாச்சு
+  { id:1,  title:'Karuppu', year:2026, rating:'8.2', genre:'action', lang:'tamil', badge:'new', thumbnail:'karuppu.jpg', banner:'karuppu_b.jpg', category:'trending', url:'karuppu.html' },
+  { id:2,  title:'Leo', year:2023, rating:'8.2', genre:'action', lang:'tamil', badge:'hd', thumbnail:'leo.jpg', banner:'leo_b.jpg', category:'popular', url:'player.html' },
+  { id:3,  title:'Jawan', year:2023, rating:'7.8', genre:'action', lang:'hindi', badge:'hd', thumbnail:'jawan.jpg', banner:'jawan_b.jpg', category:'trending', url:'jawan-player.html' },
+  { id:4,  title:'Oppenheimer', year:2023, rating:'8.9', genre:'thriller', lang:'english', badge:'hot', thumbnail:'oppenheimer.jpg', banner:'oppenheimer_b.jpg', category:'trending', url:'oppenheimer-player.html' },
+  { id:5,  title:'Jailer', year:2023, rating:'7.5', genre:'action', lang:'tamil', badge:'hd', thumbnail:'jailer.jpg', banner:'jailer_b.jpg', category:'trending', url:'jailer-player.html' },
+  { id:6,  title:'Amaran', year:2024, rating:'8.3', genre:'action', lang:'tamil', badge:'hot', thumbnail:'amaran.jpg', banner:'amaran_b.jpg', category:'trending', url:'amaran-player.html' },
+  { id:7,  title:'Dragon', year:2025, rating:'7.2', genre:'romance', lang:'tamil', badge:'hd', thumbnail:'dragon.jpg', category:'popular', url:'dragon-player.html' },
+  
+  // மீதி படங்களுக்கு thumbnail மட்டும் போதும் (Banner தேவைப்பட்டா இதையும் ஆட் பண்ணிக்கலாம்)
+  { id:8,  title:'Don', year:2022, rating:'7.8', genre:'romance', lang:'tamil', badge:'hd', thumbnail:'don.jpg', category:'popular', url:'don-player.html' },
+  { id:24, title:'Meiyazhagan', year:2024, rating:'8.4', genre:'comedy', lang:'tamil', badge:'new', thumbnail:'mei.jpeg', category:'new', url:'meiyazhagan-player.html' },
+  { id:9,  title:'Youth', year:2026, rating:'7.5', genre:'romance', lang:'tamil', badge:'new', thumbnail:'youth.jpg', category:'new', url:'youth-player.html' },
+  { id:10, title:'DD Next Level', year:2025, rating:'7.8', genre:'comedy', lang:'tamil', badge:'hd', thumbnail:'dd.jpg', category:'popular', url:'dd-next-level-player.html' },
+  { id:11, title:'Michael', year:2026, rating:'7.3', genre:'thriller', lang:'english', badge:'new', thumbnail:'michael.jpg', category:'new', url:'michael-player.html' },
+  { id:21,  title:'Karuppu', year:2026, rating:'8.2', genre:'action', lang:'tamil', badge:'new', thumbnail:'karuppu.jpg', category:'new', url:'karuppu.html' },
+  { id:12, title:'Spiderman-HomeComing', year:2022, rating:'8.4', genre:'action', lang:'english', badge:'hot', thumbnail:'home.jpg', category:'featured', url:'homecoming.html' },
+  { id:13, title:'Avengers-EndGame', year:2022, rating:'8.2', genre:'action', lang:'english', badge:'hd', thumbnail:'avengers.jpeg', category:'featured', url:'endgame.html' },
+  { id:14, title:'Spiderman-No Way Home', year:2022, rating:'7.9', genre:'action', lang:'english', badge:'hot', thumbnail:'home3.jpeg', category:'featured', url:'nowayhome.html' },
+  { id:15, title:'The Incredible Hulk', year:2020, rating:'8.7', genre:'thriller', lang:'english', badge:'hd', thumbnail:'hulk.jpg', category:'featured', url:'hulk.html' },
+  { id:22, title:'Iron Man', year:2020, rating:'8.7', genre:'thriller', lang:'english', badge:'hot', thumbnail:'ironman.jpg', category:'featured', url:'iron.html' },
+  { id:23, title:'Captain America-Civil War', year:2020, rating:'8.7', genre:'thriller', lang:'english', badge:'hd', thumbnail:'civil.jpg', category:'featured', url:'civil.html' },
+  { id:16, title:'Master', year:2021, rating:'7.8', genre:'action', lang:'tamil', badge:'hot', thumbnail:'master.jpg', category:'tamil', url:'master-player.html' },
+  { id:17, title:'Beast', year:2022, rating:'6.2', genre:'action', lang:'tamil', badge:'hd', thumbnail:'beast.jpg', category:'tamil', url:'beast-player.html' },
+  { id:18, title:'Kaithi', year:2019, rating:'8.5', genre:'action', lang:'tamil', badge:'hot', thumbnail:'kaithi.jpg', category:'tamil', url:'kaithi-player.html' },
+  { id:19, title:'Meiyazhagan', year:2024, rating:'8.4', genre:'comedy', lang:'tamil', badge:'new', thumbnail:'mei.jpeg', category:'tamil', url:'meiyazhagan-player.html' },
+  { id:20, title:'Maanaadu', year:2021, rating:'7.5', genre:'action', lang:'tamil', badge:'hd', thumbnail:'maanaadu.jpg', category:'tamil', url:'maanaadu-player.html' },
+];
+
+const genreEmojis = { action:'⚔️', comedy:'😂', thriller:'🔥', romance:'💕', 'sci-fi':'🚀', horror:'👻', tamil:'🎵', hindi:'🎬' };
+let activeGenre = 'all';
+
+function badgeHTML(badge) {
+  if (!badge) return '';
+  return `<span class="card-badge badge-${badge}">${badge.toUpperCase()}</span>`;
+}
+
+function thumbHTML(movie, isLandscape=false) {
+  if (movie.thumbnail) {
+    return `<img class="card-thumb" src="${movie.thumbnail}" alt="${movie.title}" loading="lazy" draggable="false" onerror="this.style.display='none';this.nextElementSibling&&(this.nextElementSibling.style.display='flex')">`;
+  }
+  const icon = genreEmojis[movie.genre] || '🎬';
+  return `<div class="card-thumb-placeholder">
+    <div class="movie-icon">${icon}</div>
+    <div class="movie-title-ph">${movie.title}</div>
+  </div>`;
+}
+
+/* ===== CARD BUILDERS ===== */
+function buildCard(movie) {
+  return `<div class="card" onclick="handleCardTouch(this, ${movie.id}, event)">
+    ${thumbHTML(movie)}
+    ${badgeHTML(movie.badge)}
+    <div class="card-overlay">
+      <div class="card-play">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </div>
+      <div class="card-name">${movie.title}</div>
+      <div class="card-meta"><span class="card-rating">★ ${movie.rating}</span><span>${movie.year}</span><span>${movie.lang.toUpperCase()}</span></div>
+    </div>
+  </div>`;
+}
+
+function buildLandscapeCard(movie) {
+  return `<div class="card-landscape" style="flex: 0 0 clamp(240px,30vw,340px);" onclick="handleCardTouch(this, ${movie.id}, event)">
+    ${thumbHTML(movie, true)}
+    ${badgeHTML(movie.badge)}
+    <div class="card-overlay">
+      <div class="card-play">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </div>
+      <div class="card-name">${movie.title}</div>
+      <div class="card-meta"><span class="card-rating">★ ${movie.rating}</span><span>${movie.year}</span><span>${movie.lang.toUpperCase()}</span></div>
+    </div>
+  </div>`;
+}
+
+function renderRows(list) {
+  const src = list || movies;
+  document.getElementById('trendingRow').innerHTML = src.filter(m=>m.category==='trending').map(buildCard).join('') || '<p style="color:var(--muted);padding:20px">No results found</p>';
+  document.getElementById('newRow').innerHTML      = src.filter(m=>m.category==='new').map(buildCard).join('')      || '<p style="color:var(--muted);padding:20px">No results found</p>';
+  document.getElementById('featuredRow').innerHTML = src.filter(m=>m.category==='featured').map(buildLandscapeCard).join('') || '';
+  document.getElementById('tamilRow').innerHTML    = src.filter(m=>m.category==='tamil').map(buildCard).join('')    || '<p style="color:var(--muted);padding:20px">No results found</p>';
+  document.getElementById('popularRow').innerHTML    = src.filter(m=>m.category==='popular').map(buildCard).join('')    || '<p style="color:var(--muted);padding:20px">No results found</p>';
+}
+
+document.addEventListener('contextmenu', function(e) {
+  if (e.target.closest('.card') || e.target.closest('.card-landscape') || e.target.closest('.movie-card')) {
+    e.preventDefault(); 
+  }
+});
+
+function filterGenre(el, genre) {
+  activeGenre = genre;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  filterGenreSearch();
+}
+
+function filterGenreSearch() {
+  const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+  const filtered = movies.filter(m => {
+    const matchGenre = activeGenre === 'all' || 
+                       (Array.isArray(m.genre) ? m.genre.includes(activeGenre) : m.genre === activeGenre) || 
+                       m.lang === activeGenre;
+                       
+    const matchSearch = m.title.toLowerCase().includes(q);
+    return matchGenre && matchSearch;
+  });
+  renderRows(filtered);
+}
+
+function playMovie(id) {
+  const m = movies.find(x => x.id === id);
+  if (!m || !m.url) { 
+    alert('இதற்கான Player பக்கத்தைக் காணவில்லை சோமு!'); 
+    return; 
+  }
+  window.location.href = m.url;
+}
+
+function handleCardTouch(cardElement, movieId, event) {
+  if (window.innerWidth > 700) {
+    playMovie(movieId);
+    return;
+  }
+
+  if (cardElement.classList.contains('touched')) {
+    playMovie(movieId);
+  } else {
+    document.querySelectorAll('.touched').forEach(c => {
+      c.classList.remove('touched');
+    });
+    cardElement.classList.add('touched');
+  }
+}
+
+document.addEventListener('touchstart', function(e) {
+  if (!e.target.closest('.card') && !e.target.closest('.card-landscape') && !e.target.closest('.movie-card')) {
+    document.querySelectorAll('.touched').forEach(c => c.classList.remove('touched'));
+  }
+});
+
+function handleHeroBtnTouch(btnElement, movieId, event) {
+  playMovie(movieId);
+}
+
+/* ===== UPDATED DYNAMIC TRENDING HERO BANNER SLIDER ===== */
+let trendingMovies = [];
+let currentHeroIndex = 0;
+
+function initHeroSlider() {
+  trendingMovies = movies.filter(m => m.category === 'trending');
+  if (trendingMovies.length === 0) return;
+
+  updateHeroBanner();
+
+  setInterval(() => {
+    currentHeroIndex = (currentHeroIndex + 1) % trendingMovies.length;
+    updateHeroBanner();
+  }, 5000);
+}
+
+function updateHeroBanner() {
+  const currentMovie = trendingMovies[currentHeroIndex];
+  
+  const bgEl = document.getElementById('heroBg');
+  const titleEl = document.getElementById('heroTitle');
+  const descEl = document.getElementById('heroDesc');
+  const btnEl = document.getElementById('heroWatchBtn');
+
+  if (!currentMovie || !bgEl || !titleEl || !descEl || !btnEl) return;
+
+  // இங்கே மாற்றம்: banner இருந்தா அதை எடுக்கும், இல்லனா thumbnail, அதுவும் இல்லனா டீபால்ட் இமேஜ்
+  const posterImg = currentMovie.banner ? currentMovie.banner : (currentMovie.thumbnail ? currentMovie.thumbnail : 'amaran.jpg');
+  bgEl.style.backgroundImage = `url('${posterImg}')`;
+
+  titleEl.innerHTML = `Watch <span>${currentMovie.title}</span>`;
+  
+  // மெட்டாடேட்டாவை பிரிச்சு சூப்பரான சிப்ஸ் பார்மட்ல காமிக்க புது லேஅவுட்
+  descEl.innerHTML = `
+    <span class="hero-rating">★ ${currentMovie.rating}</span>  
+    <span class="hero-meta-item">${currentMovie.year}</span>  
+    <span class="hero-meta-item">${currentMovie.genre}</span>  
+    <span class="hero-meta-item">${currentMovie.lang}</span>
+  `;
+
+  btnEl.setAttribute('onclick', `handleHeroBtnTouch(this, ${currentMovie.id}, event)`);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderRows();
+  initHeroSlider();
+  document.getElementById('searchInput')?.addEventListener('input', filterGenreSearch);
+});
+
+</script>
+</body>
+</html>

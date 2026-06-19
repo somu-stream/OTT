@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Somu Stream - Karuppu Cyber Player</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    
+    <!-- Google Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent; 
+            -webkit-touch-callout: none;              
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            background-color: #000; 
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @media (min-width: 900px) {
+            .video-container {
+                width: 95%;
+                max-width: 950px;
+                aspect-ratio: 16/9;
+                height: auto;
+                border-radius: 12px;
+                overflow: hidden;
+                border: 1px solid rgba(255, 255, 255, 0.05);
+                box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+            }
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* OVERLAY PANEL */
+        .controls-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 75%, rgba(0,0,0,0.9) 100%);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.3s;
+            padding: 10px 15px;
+        }
+
+        .video-container.controls-hidden .controls-overlay {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* TOP PANEL STYLES */
+        .header-section {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            gap: 12px;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .movie-title {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: #00b0ff; /* Neon Cyber Blue */
+            font-size: 13px;
+            font-weight: 600;
+            text-shadow: 0 0 6px rgba(0, 176, 255, 0.4);
+        }
+
+        /* QUICK ICONS BAR */
+        .quick-actions-bar {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding-left: 10px;
+        }
+
+        /* BOTTOM PANEL STYLES */
+        .footer-section {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            gap: 12px;
+            padding-bottom: 10px;
+        }
+
+        /* SEEKBAR & TIME ROW */
+        .seekbar-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: 15px;
+        }
+
+        .time-text {
+            color: #fff;
+            font-size: 13px;
+            font-weight: 500;
+            min-width: 55px;
+        }
+
+        .seekbar-container {
+            position: relative;
+            flex-grow: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 2px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .seekbar-played {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00b0ff, #ff007f); /* Pink x Blue Gradient */
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .seekbar-thumb {
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 13px;
+            height: 13px;
+            background: #ff007f; /* Glow Pink Thumb */
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ff007f, 0 0 4px #00b0ff;
+        }
+
+        /* CORE BUTTONS ROW */
+        .action-buttons-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 0 10px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            transition: color 0.2s, transform 0.1s;
+        }
+
+        .icon-btn:hover {
+            color: #00b0ff;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.9);
+        }
+
+        #playPauseBtn {
+            font-size: 36px;
+            color: #00b0ff;
+            text-shadow: 0 0 8px rgba(0, 176, 255, 0.5);
+        }
+        
+        #playPauseBtn:hover {
+            color: #ff007f;
+        }
+
+        /* BUFFERING LOADER */
+        .custom-loader-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 4;
+            display: none; 
+            justify-content: center;
+            align-items: center;
+        }
+
+        .neon-ring {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.05);
+            border-top-color: #ff007f;  
+            border-bottom-color: #00b0ff;
+            animation: spin-loader 0.8s linear infinite;
+        }
+
+        @keyframes spin-loader {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* SPEED DROPDOWN MENU */
+        .speed-dropdown {
+            position: absolute;
+            top: 105px;
+            left: 55px;
+            background: rgba(10, 12, 18, 0.95);
+            border: 1px solid rgba(0, 176, 255, 0.2);
+            border-radius: 8px;
+            padding: 4px;
+            display: none;
+            flex-direction: column;
+            width: 80px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+            z-index: 5;
+        }
+
+        .speed-dropdown button {
+            background: none;
+            border: none;
+            color: #fff;
+            padding: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        .speed-dropdown button:hover {
+            background: #ff007f;
+            color: #fff;
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div class="video-container" id="videoContainer">
+    <!-- Loader -->
+    <div class="custom-loader-screen" id="preloader">
+        <div class="neon-ring"></div>
+    </div>
+
+    <!-- Video Element -->
+        <video id="myVideo" playsinline poster="https://bit.ly/47W9X9p">
+    <source src="https://github.com/somu-stream/my-cdn/releases/download/v1.0/Karuppu.2026.mp4" type="video/mp4">
+    <track label="English" kind="subtitles" srclang="en" src="Karuppu.2026.1080p.WEBRip.x264.AAC5_.1.NaijaPrey.TV_.srt" default>
+</video>
+
+
+
+
+
+    <!-- Controls Overlay Layer -->
+    <div class="controls-overlay" id="controlsOverlay">
+        
+        <!-- TOP PANEL (Header) -->
+                <!-- TOP PANEL (Header) -->
+        <div class="header-section">
+            <div class="top-bar">
+                <div class="top-left">
+                    <button class="icon-btn" onclick="window.location.replace('home(1).html')"><span class="material-icons-round">arrow_back</span></button>
+                    <div class="movie-title">Karuppu 2026</div>
+                </div>
+            </div>
+
+            <!-- Quick Actions Icons Bar -->
+            <div class="quick-actions-bar">
+                <button class="icon-btn" id="speedSettingsBtn" style="font-size: 16px; font-weight: bold; color: #00b0ff;">1X</button>
+                <button class="icon-btn" style="font-size: 20px;"><span class="material-icons-round">screen_rotation</span></button>
+                <button class="icon-btn" id="screenshotBtn" style="font-size: 20px;"><span class="material-icons-round">camera_alt</span></button>
+
+            </div>
+
+            <!-- Speed Custom Selector Menu -->
+            <div class="speed-dropdown" id="speedDropdown">
+                <button onclick="changeSpeed(0.5, '0.5X')">0.5x</button>
+                <button onclick="changeSpeed(1, '1X')">Normal</button>
+                <button onclick="changeSpeed(1.5, '1.5X')">1.5x</button>
+                <button onclick="changeSpeed(2, '2X')">2x</button>
+            </div>
+        </div>
+
+        <!-- BOTTOM PANEL (Footer) -->
+        <div class="footer-section">
+            <!-- Seekbar & Split Time Row -->
+            <div class="seekbar-row">
+                <div class="time-text" id="currentTime">0:00:00</div>
+                <div class="seekbar-container" id="seekBarContainer">
+                    <div class="seekbar-played" id="seekBarPlayed">
+                        <div class="seekbar-thumb" id="seekBarThumb"></div>
+                    </div>
+                </div>
+                <div class="time-text" id="durationTime" style="text-align: right;">0:00:00</div>
+            </div>
+
+            <!-- Core Action Layout Row -->
+            <div class="action-buttons-row">
+                <button class="icon-btn" id="lockBtn" style="color: #ff007f;"><span class="material-icons-round">lock_open</span></button>
+                <button class="icon-btn" id="backwardBtn"><span class="material-icons-round">replay_10</span></button>
+                <button class="icon-btn" id="playPauseBtn"><span class="material-icons-round">play_arrow</span></button>
+                <button class="icon-btn" id="forwardBtn"><span class="material-icons-round">forward_10</span></button>
+                <button class="icon-btn" id="aspectRatioBtn"><span class="material-icons-round">aspect_ratio</span></button>
+                <button class="icon-btn" id="fullscreenBtn"><span class="material-icons-round">fullscreen</span></button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+if (window.performance && window.performance.navigation.type === 2) {
+    window.location.href = 'home(1).html';
+}
+    const videoContainer = document.getElementById('videoContainer');
+    const video = document.getElementById('myVideo');
+    const preloader = document.getElementById('preloader');
+    const controlsOverlay = document.getElementById('controlsOverlay');
+    
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const backwardBtn = document.getElementById('backwardBtn');
+    const forwardBtn = document.getElementById('forwardBtn');
+    const speedSettingsBtn = document.getElementById('speedSettingsBtn');
+    const speedDropdown = document.getElementById('speedDropdown');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const lockBtn = document.getElementById('lockBtn');
+
+    const seekBarContainer = document.getElementById('seekBarContainer');
+    const seekBarPlayed = document.getElementById('seekBarPlayed');
+    const currentTimeText = document.getElementById('currentTime');
+    const durationTimeText = document.getElementById('durationTime');
+
+    let controlsTimeout;
+    let isDragging = false;
+    let isLocked = false;
+
+    // Buffer Loader
+    video.addEventListener('waiting', () => { preloader.style.display = 'flex'; });
+    video.addEventListener('playing', () => { preloader.style.display = 'none'; });
+
+    // Play/Pause
+    function togglePlay() {
+        if (isLocked) return;
+        if (video.paused) {
+            video.play();
+            playPauseBtn.innerHTML = '<span class="material-icons-round">pause</span>';
+            resetControlsTimeout();
+        } else {
+            video.pause();
+            playPauseBtn.innerHTML = '<span class="material-icons-round">play_arrow</span>';
+            showControls();
+        }
+    }
+    playPauseBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); });
+
+    // 10s Backward & Forward
+    backwardBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isLocked) return;
+        video.currentTime = Math.max(0, video.currentTime - 10);
+        resetControlsTimeout();
+    });
+
+    forwardBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isLocked) return;
+        video.currentTime = Math.min(video.duration, video.currentTime + 10);
+        resetControlsTimeout();
+    });
+
+    // Exact Single Tap Toggle System
+    videoContainer.addEventListener('click', (e) => {
+        if (e.target.closest('.footer-section') || e.target.closest('.header-section')) return;
+
+        if (isLocked) {
+            showControls();
+            resetControlsTimeout();
+            return;
+        }
+
+        const isHidden = videoContainer.classList.contains('controls-hidden');
+        if (isHidden) {
+            showControls();
+            resetControlsTimeout();
+        } else {
+            hideControls();
+        }
+    });
+
+    // Screen Lock System
+    lockBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        isLocked = !isLocked;
+        if (isLocked) {
+            lockBtn.innerHTML = '<span class="material-icons-round" style="color: #ff007f; text-shadow: 0 0 8px #ff007f;">lock</span>';
+            document.querySelector('.top-bar').style.visibility = 'hidden';
+            document.querySelector('.quick-actions-bar').style.visibility = 'hidden';
+            document.querySelector('.seekbar-row').style.visibility = 'hidden';
+            document.getElementById('backwardBtn').style.visibility = 'hidden';
+            document.getElementById('playPauseBtn').style.visibility = 'hidden';
+            document.getElementById('forwardBtn').style.visibility = 'hidden';
+            document.getElementById('aspectRatioBtn').style.visibility = 'hidden';
+            document.getElementById('fullscreenBtn').style.visibility = 'hidden';
+        } else {
+            lockBtn.innerHTML = '<span class="material-icons-round">lock_open</span>';
+            document.querySelector('.top-bar').style.visibility = 'visible';
+            document.querySelector('.quick-actions-bar').style.visibility = 'visible';
+            document.querySelector('.seekbar-row').style.visibility = 'visible';
+            document.getElementById('backwardBtn').style.visibility = 'visible';
+            document.getElementById('playPauseBtn').style.visibility = 'visible';
+            document.getElementById('forwardBtn').style.visibility = 'visible';
+            document.getElementById('aspectRatioBtn').style.visibility = 'visible';
+            document.getElementById('fullscreenBtn').style.visibility = 'visible';
+        }
+        resetControlsTimeout();
+    });
+
+    function showControls() {
+        videoContainer.classList.remove('controls-hidden');
+        clearTimeout(controlsTimeout);
+    }
+
+    function hideControls() {
+        if (!video.paused && !isDragging) {
+            videoContainer.classList.add('controls-hidden');
+            speedDropdown.style.display = 'none';
+        }
+    }
+
+    function resetControlsTimeout() {
+        clearTimeout(controlsTimeout);
+        if (!video.paused && !isDragging) {
+            controlsTimeout = setTimeout(hideControls, 3000);
+        }
+    }
+
+    videoContainer.addEventListener('mousemove', () => { if(!videoContainer.classList.contains('controls-hidden')) resetControlsTimeout(); });
+
+    // Time Formatter
+    function formatTime(time) {
+        let hrs = Math.floor(time / 3600);
+        let mins = Math.floor((time % 3600) / 60);
+        let secs = Math.floor(time % 60);
+        return `${hrs}:${mins < 10 ? '0'+mins : mins}:${secs < 10 ? '0'+secs : secs}`;
+    }
+
+    video.addEventListener('loadedmetadata', () => {
+        durationTimeText.innerText = formatTime(video.duration);
+    });
+
+    video.addEventListener('timeupdate', () => {
+        if (!isDragging) {
+            const percentage = (video.currentTime / video.duration) * 100;
+            seekBarPlayed.style.width = percentage + '%';
+            currentTimeText.innerText = formatTime(video.currentTime);
+        }
+    });
+
+    // Seek Drag Control
+    function seekVideo(e) {
+        if (isLocked) return;
+        const rect = seekBarContainer.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const pos = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        seekBarPlayed.style.width = (pos * 100) + '%';
+        currentTimeText.innerText = formatTime(pos * video.duration);
+        return pos;
+    }
+
+    seekBarContainer.addEventListener('mousedown', (e) => {
+        if (isLocked) return;
+        isDragging = true;
+        clearTimeout(controlsTimeout);
+        const pos = seekVideo(e);
+        video.currentTime = pos * video.duration;
+    });
+
+    window.addEventListener('mousemove', (e) => { if (isDragging) seekVideo(e); });
+    window.addEventListener('mouseup', (e) => {
+        if (isDragging) {
+            isDragging = false;
+            const rect = seekBarContainer.getBoundingClientRect();
+            const pos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            video.currentTime = pos * video.duration;
+            resetControlsTimeout();
+        }
+    });
+
+    seekBarContainer.addEventListener('touchstart', (e) => { if (!isLocked) { isDragging = true; clearTimeout(controlsTimeout); seekVideo(e); } });
+    window.addEventListener('touchmove', (e) => { if (isDragging) seekVideo(e); });
+    window.addEventListener('touchend', (e) => {
+        if (isDragging) {
+            isDragging = false;
+            const rect = seekBarContainer.getBoundingClientRect();
+            const touchX = e.changedTouches[0].clientX;
+            const pos = Math.max(0, Math.min(1, (touchX - rect.left) / rect.width));
+            video.currentTime = pos * video.duration;
+            resetControlsTimeout();
+        }
+    });
+
+    // Speed Menu
+    speedSettingsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isLocked) return;
+        speedDropdown.style.display = speedDropdown.style.display === 'flex' ? 'none' : 'flex';
+    });
+
+    function changeSpeed(speed, label) {
+        video.playbackRate = speed;
+        speedSettingsBtn.innerText = label;
+        speedDropdown.style.display = 'none';
+        resetControlsTimeout();
+    }
+
+    // Proper Fullscreen Toggle System
+    fullscreenBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isLocked) return;
+        
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            if (videoContainer.requestFullscreen) {
+                videoContainer.requestFullscreen();
+            } else if (videoContainer.webkitRequestFullscreen) {
+                videoContainer.webkitRequestFullscreen(); // Safari / iOS / Webkit
+            }
+            fullscreenBtn.innerHTML = '<span class="material-icons-round">fullscreen_exit</span>';
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            }
+            fullscreenBtn.innerHTML = '<span class="material-icons-round">fullscreen</span>';
+        }
+        resetControlsTimeout();
+    });
+
+    // Listen for Escape / Back key fullscreen change to restore icon
+    document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement) fullscreenBtn.innerHTML = '<span class="material-icons-round">fullscreen</span>';
+    });
+    document.addEventListener('webkitfullscreenchange', () => {
+        if (!document.webkitFullscreenElement) fullscreenBtn.innerHTML = '<span class="material-icons-round">fullscreen</span>';
+    });
+
+    // Code Protection System
+    document.addEventListener('keydown', (e) => {
+        if (e.keyCode === 123 || 
+            (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74)) || 
+            (e.ctrlKey && e.keyCode === 85)) {
+            e.preventDefault();
+            return false;
+        }
+    });
+</script>
+
+</body>
+</html>
